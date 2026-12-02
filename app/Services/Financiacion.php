@@ -84,9 +84,10 @@ final class Financiacion
      *
      * @param array $producto  costo y contado_manual
      * @param array $manuales  ['semanal' => [semanas => monto], 'mensual' => [...], 'tarjeta' => [...]]
+     * @param array $ocultos   ['semanal' => [semanas => true], ...] planes que el producto no muestra
      * @return array{costo:float,contado:float,contado_auto:float,contado_manual:bool,semanal:array,mensual:array,tarjeta:array}
      */
-    public function calcular(array $producto, array $manuales = []): array
+    public function calcular(array $producto, array $manuales = [], array $ocultos = []): array
     {
         $costo         = (float)$producto['costo'];
         $contadoAuto   = $this->contadoAuto($costo);
@@ -119,6 +120,7 @@ final class Financiacion
                     'cuota_auto'      => $auto,
                     'cuota'           => $cuota,
                     'manual'          => $manual !== null,
+                    'oculto'          => isset($ocultos[$tipo][$n]),
                     'total'           => $total,
                     'ganancia'        => $gan,
                     'ganancia_periodo'=> $n > 0 ? $gan / $n : 0,
@@ -140,6 +142,7 @@ final class Financiacion
                 'cuota_auto'  => $auto,
                 'cuota'       => $cuota,
                 'manual'      => $manual !== null,
+                'oculto'      => isset($ocultos['tarjeta'][$n]),
                 'total'       => $total,
                 'neto'        => $neto,
                 'dif_contado' => $neto - $contado,
@@ -147,6 +150,15 @@ final class Financiacion
         }
 
         return $res;
+    }
+
+    /** Deja solo los planes que el producto muestra (sitio público, lista y WhatsApp). */
+    public static function visibles(array $calc): array
+    {
+        foreach (['semanal', 'mensual', 'tarjeta'] as $tipo) {
+            $calc[$tipo] = array_filter($calc[$tipo], fn($x) => empty($x['oculto']));
+        }
+        return $calc;
     }
 
     /** Lo que necesita el cálculo en vivo del formulario (financiacion.js). */

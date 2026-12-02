@@ -71,7 +71,7 @@ final class ListaController
             Historial::registrar('producto', (int)$id, $p['nombre'], 'precio', 'Costo (edición rápida)', Financiacion::pesos((float)$p['costo']), Financiacion::pesos($costo));
             $p['costo'] = $costo;
         }
-        $calc = FinParametros::motor()->calcular($p, Producto::manuales((int)$id));
+        $calc = FinParametros::motor()->calcular($p, Producto::manuales((int)$id), Producto::ocultos((int)$id));
         echo json_encode(['ok' => true, 'fila' => $this->filaJson($calc, Auth::esAdmin())]);
     }
 
@@ -155,9 +155,11 @@ final class ListaController
 
     private function conPrecios(array $productos, Financiacion $motor): array
     {
-        $manuales = Producto::manualesDe(array_column($productos, 'id'));
+        $ids = array_column($productos, 'id');
+        $manuales = Producto::manualesDe($ids);
+        $ocultos  = Producto::ocultosDe($ids);
         foreach ($productos as &$p) {
-            $p['calc'] = $motor->calcular($p, $manuales[(int)$p['id']] ?? []);
+            $p['calc'] = $motor->calcular($p, $manuales[(int)$p['id']] ?? [], $ocultos[(int)$p['id']] ?? []);
         }
         unset($p);
         return $productos;

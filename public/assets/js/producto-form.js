@@ -74,6 +74,16 @@
     });
   }
 
+  // Mostrar / ocultar un plan en este producto (no cambia el cálculo, solo si se ofrece).
+  form.querySelectorAll('[data-mostrar]').forEach((cb) => {
+    cb.addEventListener('change', () => cb.closest('[data-plan]').classList.toggle('is-oculto', !cb.checked));
+  });
+  form.querySelectorAll('[data-mostrar-todos]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      form.querySelectorAll('[data-mostrar]').forEach((cb) => { cb.checked = true; cb.closest('[data-plan]').classList.remove('is-oculto'); });
+    });
+  });
+
   costo.addEventListener('input', recalcular);
   contado.addEventListener('input', recalcular);
 

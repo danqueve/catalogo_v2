@@ -93,6 +93,9 @@ $secciones = [
         <small class="adm-muted" id="fContadoInfo"></small></label>
     </div>
 
+    <input type="hidden" name="planes_enviado" value="1">
+    <p class="adm-muted adm-mt">Destildá <strong>Mostrar en el sitio</strong> en las financiaciones que este producto no tiene que ofrecer (por ejemplo, cuotas muy largas en un artículo barato). Siguen existiendo para el resto de los productos.</p>
+
     <?php foreach ($secciones as $tipo => [$tituloSec, $unidad, $ayuda]): ?>
       <?php $planes = $motor->planes($tipo); if (!$planes) continue; ?>
       <h3 class="adm-h3"><?= $tituloSec ?> <span class="adm-muted"><?= $ayuda ?><?= $esAdmin ? ' · tocá una cuota para fijarla a mano' : '' ?></span></h3>
@@ -101,8 +104,9 @@ $secciones = [
           $n = (int)($plan['cantidad'] ?? $plan['cuotas']);
           $c = $calc[$tipo][$n] ?? null;
           $manual = $manualPost($tipo, $n) ?? ($c['manual'] ?? false);
-          $valor = $cuotaPost($tipo, $n) ?? ($c ? $num($c['cuota']) : ''); ?>
-          <div class="adm-plan <?= $tipo === 'tarjeta' ? 'adm-plan--tarjeta' : '' ?> <?= $manual ? 'is-manual' : '' ?>" data-plan data-tipo="<?= $tipo ?>" data-n="<?= $n ?>">
+          $valor = $cuotaPost($tipo, $n) ?? ($c ? $num($c['cuota']) : '');
+          $oculto = isset($ocultos[$tipo][$n]); ?>
+          <div class="adm-plan <?= $tipo === 'tarjeta' ? 'adm-plan--tarjeta' : '' ?> <?= $manual ? 'is-manual' : '' ?> <?= $oculto ? 'is-oculto' : '' ?>" data-plan data-tipo="<?= $tipo ?>" data-n="<?= $n ?>">
             <div class="adm-plan-head">
               <span><?= $n ?> <?= $unidad ?></span>
               <?php if ($tipo === 'tarjeta'): ?>
@@ -119,6 +123,10 @@ $secciones = [
               <?php if ($esAdmin): ?><button type="button" class="adm-plan-revert" data-revert title="Volver al cálculo automático">↺</button><?php endif; ?>
             </div>
             <div class="adm-plan-meta" data-meta></div>
+            <label class="adm-plan-mostrar" title="Destildá para que este producto no ofrezca este plan">
+              <input type="checkbox" name="mostrar[<?= $tipo ?>][<?= $n ?>]" value="1" data-mostrar <?= $oculto ? '' : 'checked' ?>>
+              <span>Mostrar en el sitio</span>
+            </label>
             <span class="adm-plan-badge">Manual</span>
           </div>
         <?php endforeach; ?>
@@ -126,9 +134,13 @@ $secciones = [
     <?php endforeach; ?>
 
     <?php if ($esAdmin): ?>
-      <div class="adm-actions adm-mt"><button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-todo-auto>Todo automático</button></div>
+      <div class="adm-actions adm-mt">
+        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-todo-auto>Todo automático</button>
+        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-mostrar-todos>Mostrar todos los planes</button>
+      </div>
     <?php else: ?>
       <p class="adm-muted adm-mt">Las cuotas se calculan solas con el costo. Solo un administrador puede fijarlas a mano.</p>
+      <div class="adm-actions adm-mt"><button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-mostrar-todos>Mostrar todos los planes</button></div>
     <?php endif; ?>
   </section>
 

@@ -83,8 +83,8 @@ $qsExport = http_build_query(array_filter(['q' => $filtros['q'], 'categoria' => 
               </td>
               <?php foreach ($columnas as $tipo => $col): ?>
                 <?php foreach ($col['planes'] as $n): $x = $c[$tipo][$n]; ?>
-                  <td class="adm-num adm-lista-col--<?= $tipo ?> <?= $x['manual'] ? 'is-manual' : '' ?>"
-                      <?= $x['manual'] ? 'title="Fijada a mano. Automático: ' . F::pesos($x['cuota_auto']) . '"' : '' ?>>
+                  <td class="adm-num adm-lista-col--<?= $tipo ?> <?= $x['manual'] ? 'is-manual' : '' ?> <?= !empty($x['oculto']) ? 'is-oculto' : '' ?>"
+                      <?= !empty($x['oculto']) ? 'title="Oculta en el sitio para este producto"' : ($x['manual'] ? 'title="Fijada a mano. Automático: ' . F::pesos($x['cuota_auto']) . '"' : '') ?>>
                     <span data-celda="<?= $tipo ?>-<?= $n ?>"><?= F::pesos($x['cuota']) ?></span>
                     <?php if ($esAdmin && isset($x['ganancia'])): ?><small class="adm-lista-gan" data-celda="<?= $tipo ?>-<?= $n ?>-g"><?= F::porcentaje($x['ganancia']) ?></small><?php endif; ?>
                   </td>

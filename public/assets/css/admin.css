@@ -263,3 +263,11 @@ ul { margin: 0; padding-left: 1.1rem; }
   .adm-lista-editar { border: 0; color: inherit; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Planes ocultos por producto */
+.adm-plan-mostrar { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--adm-borde, #dcdfe4); font-size: 13px; cursor: pointer; min-height: 32px; }
+.adm-plan-mostrar input { width: 18px; height: 18px; accent-color: #1f5fa6; }
+.adm-plan.is-oculto { background: #f3f3f1; border-style: dashed; }
+.adm-plan.is-oculto .adm-plan-head, .adm-plan.is-oculto .adm-plan-input, .adm-plan.is-oculto .adm-plan-meta { opacity: .45; }
+.adm-plan.is-oculto .adm-plan-mostrar span::after { content: " — oculto"; color: #9a3b1e; font-weight: 600; }
+.adm-lista td.is-oculto, .adm-lista-col--semanal.is-oculto, .adm-lista-col--mensual.is-oculto, .adm-lista-col--tarjeta.is-oculto { opacity: .4; text-decoration: line-through; }

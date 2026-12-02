@@ -130,14 +130,17 @@ final class Catalogo
         return array_values($grupos);
     }
 
-    /** Agrega `calc` (todos los planes) y `desde` (la cuota más baja para mostrar en tarjetas). */
+    /** Agrega `calc` (solo los planes que el producto muestra) y `desde` (la cuota más baja para mostrar en tarjetas). */
     private static function conPrecios(array $filas): array
     {
         if (!$filas) return [];
         $motor = FinParametros::motor();
-        $manuales = Producto::manualesDe(array_column($filas, 'id'));
+        $ids = array_column($filas, 'id');
+        $manuales = Producto::manualesDe($ids);
+        $ocultos  = Producto::ocultosDe($ids);
         foreach ($filas as &$p) {
-            $p['calc']  = $motor->calcular($p, $manuales[(int)$p['id']] ?? []);
+            $id = (int)$p['id'];
+            $p['calc']  = Financiacion::visibles($motor->calcular($p, $manuales[$id] ?? [], $ocultos[$id] ?? []));
             $p['desde'] = self::desde($p['calc']);
         }
         unset($p);

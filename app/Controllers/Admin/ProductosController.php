@@ -64,7 +64,7 @@ final class ProductosController
     {
         Auth::requerir();
         $p = Producto::buscar((int)$id) ?? $this->noExiste();
-        $this->form($p, Producto::fotos((int)$id), Producto::manuales((int)$id), []);
+        $this->form($p, Producto::fotos((int)$id), Producto::manuales((int)$id), [], null, Producto::ocultos((int)$id));
     }
 
     public function guardar(): void
@@ -79,6 +79,7 @@ final class ProductosController
         $antes = $id ? (Producto::buscar($id) ?? $this->noExiste()) : null;
         $fotosActuales = $id ? Producto::fotos($id) : [];
         $manualesAntes = $id ? Producto::manuales($id) : [];
+        $ocultosAntes  = $id ? Producto::ocultos($id) : [];
 
         $d = [
             'nombre'       => trim((string)($_POST['nombre'] ?? '')),
@@ -124,7 +125,7 @@ final class ProductosController
         if ($e) {
             array_map([Imagenes::class, 'borrar'], $nuevas);
             if ($subidas) $e[] = 'Volvé a elegir las fotos nuevas (el navegador no las conserva al mostrar un error).';
-            $this->form(array_merge($antes ?? [], $d, ['contado_manual' => $d['contado']]), $fotosActuales, $manualesAntes, $e, $_POST);
+            $this->form(array_merge($antes ?? [], $d, ['contado_manual' => $d['contado']]), $fotosActuales, $manualesAntes, $e, $_POST, $ocultosAntes);
             return;
         }
 
@@ -133,13 +134,15 @@ final class ProductosController
         $d['contado_manual'] = ($d['contado'] !== null && $d['contado'] > 0 && abs($d['contado'] - $contadoAuto) >= 0.005) ? $d['contado'] : null;
         $contadoFinal = $d['contado_manual'] ?? $contadoAuto;
         $manuales = $esAdmin ? $this->leerManuales($motor, $d['costo'], $contadoFinal, $manualesAntes) : $manualesAntes;
+        $ocultos  = $this->leerOcultos($motor, $ocultosAntes);
 
         $d['slug'] = $antes['slug'] ?? Producto::slugDisponible(slug($d['nombre']));
 
         try {
-            $id = Db::transaccion(function () use ($id, $d, $yo, $manuales, $quitar, $quedan, $nuevas) {
+            $id = Db::transaccion(function () use ($id, $d, $yo, $manuales, $ocultos, $quitar, $quedan, $nuevas) {
                 $pid = Producto::guardar($id, $d, (int)$yo['id']);
                 Producto::guardarManuales($pid, $manuales);
+                Producto::guardarOcultos($pid, $ocultos);
                 foreach ($quitar as $fid) {
                     if ($f = Producto::quitarFoto($pid, $fid)) Imagenes::borrar($f);
                 }
@@ -157,7 +160,7 @@ final class ProductosController
             throw $ex;
         }
 
-        $this->registrarHistorial($id, $antes, $d, $manualesAntes, $manuales, count($quitar), count($nuevas));
+        $this->registrarHistorial($id, $antes, $d, $manualesAntes, $manuales, count($quitar), count($nuevas), $ocultosAntes, $ocultos);
         flash('ok', $antes ? 'Producto actualizado.' : 'Producto creado.');
         redirigir(isset($_POST['guardar_y_nuevo']) ? 'admin/productos/nuevo?categoria=' . $d['categoria_id'] : 'admin/productos/' . $id . '/editar');
     }
@@ -198,7 +201,7 @@ final class ProductosController
 
     /* ───────────────────────────────────────────── */
 
-    private function form(array $p, array $fotos, array $manuales, array $errores, ?array $post = null): void
+    private function form(array $p, array $fotos, array $manuales, array $errores, ?array $post = null, array $ocultos = []): void
     {
         $motor = FinParametros::motor();
         $opciones = Categoria::opciones(true);
@@ -206,12 +209,17 @@ final class ProductosController
             $todas = Categoria::opciones();
             $opciones[(int)$p['categoria_id']] = $todas[(int)$p['categoria_id']] ?? 'Categoría actual';
         }
-        $calc = !empty($p['costo']) ? $motor->calcular($p, $manuales) : null;
+        // Con un error de validación se vuelve a mostrar lo que el usuario había tildado.
+        if ($post !== null && isset($post['planes_enviado'])) {
+            $ocultos = $this->leerOcultos($motor, $ocultos);
+        }
+        $calc = !empty($p['costo']) ? $motor->calcular($p, $manuales, $ocultos) : null;
         Vista::render('admin/productos/form', [
             'titulo'     => !empty($p['id']) ? 'Editar producto' : 'Nuevo producto',
             'p'          => $p,
             'fotos'      => $fotos,
             'calc'       => $calc,
+            'ocultos'    => $ocultos,
             'motor'      => $motor,
             'categorias' => $opciones,
             'errores'    => $errores,
@@ -250,7 +258,33 @@ final class ProductosController
         return array_filter($r);
     }
 
-    private function registrarHistorial(int $id, ?array $antes, array $d, array $manAntes, array $manDespues, int $fotosQuitadas, int $fotosNuevas): void
+    /**
+     * Planes que quedaron sin tildar en «Mostrar». Si el formulario no los mandó, se dejan como estaban.
+     * Conserva los de planes hoy desactivados en los parámetros para no perderlos.
+     *
+     * @return array<string,array<int,true>>
+     */
+    private function leerOcultos(Financiacion $motor, array $previos): array
+    {
+        if (!isset($_POST['planes_enviado'])) return $previos;
+        $r = [];
+        $activos = [];
+        foreach (['semanal', 'mensual', 'tarjeta'] as $tipo) {
+            foreach ($motor->planes($tipo) as $plan) {
+                $n = (int)($plan['cantidad'] ?? $plan['cuotas']);
+                $activos[$tipo][$n] = true;
+                if (empty($_POST['mostrar'][$tipo][$n])) $r[$tipo][$n] = true;
+            }
+        }
+        foreach ($previos as $tipo => $planes) {
+            foreach ($planes as $n => $_) {
+                if (!isset($activos[$tipo][$n])) $r[$tipo][$n] = true;
+            }
+        }
+        return $r;
+    }
+
+    private function registrarHistorial(int $id, ?array $antes, array $d, array $manAntes, array $manDespues, int $fotosQuitadas, int $fotosNuevas, array $ocAntes = [], array $ocDespues = []): void
     {
         $pesos = fn($v) => $v === null ? 'automático' : Financiacion::pesos((float)$v);
         if (!$antes) {
@@ -282,6 +316,18 @@ final class ProductosController
                     Historial::registrar('producto', $id, $d['nombre'], 'precio', "Cuota {$n} {$etiqueta}", $pesos($a), $pesos($b));
                 }
             }
+        }
+        $resumen = function (array $oc) {
+            $partes = [];
+            foreach (['semanal' => 'sem', 'mensual' => 'meses', 'tarjeta' => 'tarjeta'] as $tipo => $u) {
+                $ns = array_keys($oc[$tipo] ?? []);
+                sort($ns);
+                if ($ns) $partes[] = implode(', ', $ns) . ' ' . $u;
+            }
+            return $partes ? implode(' · ', $partes) : 'ninguno';
+        };
+        if ($resumen($ocAntes) !== $resumen($ocDespues)) {
+            Historial::registrar('producto', $id, $d['nombre'], 'precio', 'Planes ocultos', $resumen($ocAntes), $resumen($ocDespues));
         }
         if ($fotosNuevas || $fotosQuitadas) {
             Historial::registrar('producto', $id, $d['nombre'], 'edicion', 'Fotos', null,

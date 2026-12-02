@@ -54,6 +54,11 @@ Fórmulas en `app/Services/Financiacion.php` (espejadas en `public/assets/js/fin
 
 Cualquier cuota se puede fijar a mano (solo administradores): queda marcada y no cambia aunque cambien el costo o los parámetros.
 
+### Ocultar financiaciones por producto
+Al editar un producto, cada plan tiene un tilde **Mostrar en el sitio**. Si se destilda, ese producto no ofrece ese plan
+(ni en su ficha, ni en la lista pública, ni en el texto de WhatsApp, ni en «desde»). El plan sigue existiendo para los demás
+productos. En el panel (lista de precios) los planes ocultos se ven tachados. Requiere la migración 004.
+
 ## Fotos
 
 Hasta 4 por producto; la primera es la principal (la que se comparte). El navegador las achica antes de subirlas

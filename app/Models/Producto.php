@@ -258,4 +258,43 @@ final class Producto
             }
         }
     }
+
+    /* ── Planes ocultos (financiaciones que este producto no muestra) ── */
+
+    /** @return array<string,array<int,true>> ['semanal' => [22 => true, 24 => true], ...] */
+    public static function ocultos(int $productoId): array
+    {
+        return self::ocultosDe([$productoId])[$productoId] ?? [];
+    }
+
+    /**
+     * Ocultos de varios productos a la vez: id => ['semanal' => [24 => true]].
+     * Si la migración 004 todavía no se aplicó, no hay ocultos (el sitio sigue funcionando).
+     */
+    public static function ocultosDe(array $ids): array
+    {
+        if (!$ids) return [];
+        $marcas = implode(',', array_fill(0, count($ids), '?'));
+        $r = [];
+        try {
+            foreach (Db::q("SELECT producto_id, tipo, plan FROM producto_planes_ocultos WHERE producto_id IN ($marcas)", array_map('intval', $ids)) as $f) {
+                $r[(int)$f['producto_id']][$f['tipo']][(int)$f['plan']] = true;
+            }
+        } catch (\PDOException $e) {
+            if (($e->errorInfo[1] ?? 0) !== 1146) throw $e; // tabla inexistente: migración pendiente
+        }
+        return $r;
+    }
+
+    /** @param array<string,array<int,true>> $ocultos */
+    public static function guardarOcultos(int $productoId, array $ocultos): void
+    {
+        Db::q('DELETE FROM producto_planes_ocultos WHERE producto_id = ?', [$productoId]);
+        $st = Db::pdo()->prepare('INSERT INTO producto_planes_ocultos (producto_id, tipo, plan) VALUES (?, ?, ?)');
+        foreach ($ocultos as $tipo => $planes) {
+            foreach (array_keys($planes) as $plan) {
+                $st->execute([$productoId, $tipo, (int)$plan]);
+            }
+        }
+    }
 }
