@@ -25,6 +25,9 @@ final class Router
     {
         $ruta = $this->rutaRelativa($uri);
         $metodoPermitido = false;
+        if ($metodo === 'HEAD') {
+            $metodo = 'GET'; // monitores y vistas previas piden solo los encabezados
+        }
 
         foreach ($this->rutas as $r) {
             if (!preg_match($r['regex'], $ruta, $m)) {
