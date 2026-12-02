@@ -1,120 +1,93 @@
-# 🛒 Catálogo Web Autogestionable
+# Imperio Comercial · Catálogo v3
 
-Catálogo de productos mobile-first con panel de administración y botón de compartir por WhatsApp. Diseño premium estilo iOS/Cupertino.
+Rama `v3`: catálogo rehecho desde cero. Un solo producto con foto, categoría y financiación
+automática (contado, plan semanal, plan mensual y tarjeta), que se ve en el catálogo y en la lista de precios.
 
 ## Stack
 
-- **Backend:** PHP puro (OOP) + PDO
-- **Base de datos:** MySQL 8
-- **Frontend:** HTML5 · CSS3 · Bootstrap 5 · Vanilla JS
+PHP 8.2+ sin frameworks · MySQL 8 · HTML/CSS/JS sin dependencias.
 
-## Características
+## Instalar en local (WAMP)
 
-- 📱 Diseño 100% Mobile-First (Cupertino/iOS)
-- 🗂️ CRUD de categorías con imagen de portada
-- 📦 CRUD de artículos con upload de imagen (JPG · PNG · WebP)
-- 🖼️ Proporción 4:5 garantizada en todas las imágenes (`aspect-ratio` + `object-fit: cover`)
-- 🔍 Lightbox nativo al tocar la imagen del producto
-- 💳 Cuotas semanales y mensuales por producto
-- 💬 Botón WhatsApp con mensaje pre-formateado (nombre + cuotas + link)
-- 🔒 Login seguro para el administrador (CSRF · `password_hash` · sesiones HttpOnly)
+1. La carpeta va en `C:\wamp64\www\cat3` (rama `v3`).
+2. Copiar `config/config.example.php` como `config/config.php` y completar la conexión.
+   Para WAMP: `base_path` = `/cat3`, `url` = `http://localhost/cat3`.
+3. Abrir `http://localhost/cat3/instalar`: crea la base `catalogo_v3`, las tablas y el primer administrador.
+   Esa pantalla deja de funcionar apenas existe un usuario.
+4. Entrar en `http://localhost/cat3/admin`.
 
-## Instalación
+Requiere `mod_rewrite` activo en Apache (WAMP: ícono → Apache → Apache modules → rewrite_module).
 
-### 1. Clonar el repositorio
+## Base de datos
 
-```bash
-git clone git@github.com:danqueve/catalogo_v2.git
-cd catalogo_v2
+Cada etapa agrega un archivo en `database/migrations/` (`001_…`, `002_…`). Nunca se edita uno ya aplicado.
+Cuando hay migraciones nuevas, el panel muestra el aviso **Aplicar ahora**. También se pueden aplicar por consola:
+
+```
+php bin/migrar.php
 ```
 
-### 2. Configurar la base de datos
+## Estructura
 
-Importar el esquema en phpMyAdmin (o por CLI):
-
-```bash
-mysql -u root -p < sql/schema.sql
+```
+app/
+  Controllers/   Admin/ y Publico/
+  Core/          Router, Vista, Db, Auth, Csrf, Migrador, helpers
+  Models/        acceso a datos
+  Services/      Historial (y el motor de financiación desde la etapa 3)
+  Views/         plantillas
+  rutas.php      todas las URLs
+config/          config.php (no se sube) y config.example.php
+database/        migraciones
+public/          único directorio servido: index.php, assets/, uploads/
+bin/             scripts de consola
 ```
 
-Esto crea la base de datos `catalogo` con todas las tablas y el usuario admin por defecto.
+## Precios
 
-### 3. Configurar credenciales
+Fórmulas en `app/Services/Financiacion.php` (espejadas en `public/assets/js/financiacion.js` para el cálculo en vivo):
 
-```bash
-cp config/config.example.php config/config.php
-```
+- Contado = costo × multiplicador contado
+- Plan semanal / mensual = costo × multiplicador base × (1 + % del plan) ÷ cantidad de cuotas
+- Tarjeta = contado × (1 + recargo de lista) × coeficiente ÷ cuotas
+- Todo se redondea para arriba (a $1.000 las cuotas en efectivo, a $100 las de tarjeta; configurable).
 
-Editar `config/config.php`:
+Cualquier cuota se puede fijar a mano (solo administradores): queda marcada y no cambia aunque cambien el costo o los parámetros.
 
-```php
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'catalogo');
-define('DB_USER', 'root');
-define('DB_PASS', 'tu_contraseña');
+## Fotos
 
-define('BASE_URL', 'http://localhost/catalogo_v2/public');
+Hasta 4 por producto; la primera es la principal (la que se comparte). El navegador las achica antes de subirlas
+y el servidor guarda dos JPG: hasta 1600 px y una miniatura de 480 px. Requiere la extensión `gd` de PHP.
 
-// Número WhatsApp del negocio (con código de país, sin +). Vacío = el vendedor elige el contacto.
-define('WA_PHONE', '5491155557777');
-```
+## Roles
 
-### 4. Permisos de la carpeta de uploads
+- **Administrador:** todo, incluidos costos, parámetros financieros, usuarios e historial.
+- **Cargador:** productos y fotos; no ve parámetros, márgenes ni usuarios.
 
-```bash
-chmod 775 public/uploads/productos/
-```
+Todo cambio (usuarios ahora; precios desde la etapa 3) queda en **Historial** con usuario, fecha, valor anterior y nuevo.
 
-## Acceso
+## Etapas
 
-| URL | Descripción |
+1. Preparación (carpeta, rama, base) ✔
+2. Núcleo: rutas, login, roles, usuarios, historial ✔
+3. Categorías, parámetros financieros y productos ✔
+4. Lista de precios del admin ✔
+5. Diseño nuevo: elegida la propuesta **A · Azul Imperio** ✔
+6. Sitio público (inicio, categorías, búsqueda, ficha, lista de precios) ✔
+7. Compartir por WhatsApp con foto: ya incluido en la etapa 6; falta probarlo en celulares reales
+8. Salida a producción y redirecciones de links viejos
+
+## Sitio público (etapa 6)
+
+| URL | Qué muestra |
 |---|---|
-| `http://localhost/catalogo_v2/public/` | Catálogo público (vendedores) |
-| `http://localhost/catalogo_v2/admin/login.php` | Panel de administración |
+| `/` | Inicio: destacados y una fila por categoría |
+| `/categoria/{slug}` | Productos de una categoría (con chips de subcategorías) |
+| `/producto/{slug}` | Ficha: fotos, stock, contado y **todos** los planes |
+| `/buscar?q=…` | Búsqueda por nombre, código o categoría |
+| `/lista` | Lista de precios por categoría, con miniaturas, filtro y compartir |
 
-**Credenciales por defecto:**
-- Usuario: `admin`
-- Contraseña: `admin123`
-
-> ⚠️ Cambiá la contraseña desde phpMyAdmin usando `password_hash()` luego de la instalación.
-
-## Estructura del proyecto
-
-```
-catalogo_v2/
-├── public/                  # Document root
-│   ├── index.php            # Vista pública: grilla de categorías
-│   ├── categoria.php        # Listado de productos por categoría
-│   ├── assets/
-│   │   ├── css/app.css      # Sistema de diseño Cupertino
-│   │   └── js/app.js        # Lightbox, slug automático, previews
-│   └── uploads/productos/   # Imágenes subidas (no versionadas)
-├── admin/                   # Panel de administración
-│   ├── login.php
-│   ├── dashboard.php
-│   ├── categorias.php       # CRUD categorías
-│   ├── articulos.php        # CRUD artículos
-│   └── partials/            # Header y footer del admin
-├── src/                     # Lógica PHP (bloqueada al acceso web)
-│   ├── Config/Database.php  # Singleton PDO
-│   ├── Models/              # Categoria · Articulo · Usuario
-│   ├── Helpers/             # Auth · Upload · Whatsapp
-│   └── bootstrap.php
-├── config/
-│   ├── config.php           # Credenciales (no versionado)
-│   └── config.example.php   # Plantilla de configuración
-└── sql/
-    └── schema.sql           # Esquema + seed de admin
-```
-
-## Seguridad
-
-- Todos los queries usan **PDO prepared statements** (previene SQL injection)
-- Formularios del admin protegidos con **token CSRF**
-- Contraseñas hasheadas con **`password_hash(PASSWORD_DEFAULT)`**
-- Sesiones con cookies **HttpOnly + SameSite=Lax**
-- Validación de uploads: MIME real (`finfo`), extensión whitelist, tamaño máx. 3 MB
-- Directorios `/src`, `/config` y `/sql` bloqueados vía `.htaccess`
-
-## Licencia
-
-MIT
+- Se ve lo que está en stock **y** lo que está marcado sin stock (con su cartel, al final). Lo que está en la papelera o en una categoría oculta no aparece.
+- **Compartir con foto**: Android envía la foto con el texto de todos los planes; iPhone envía la foto y copia el texto para pegarlo; en PC abre WhatsApp Web con el texto y el link. Nunca lleva un número del negocio: quien comparte elige su contacto o estado.
+- **Píxeles** de Google (`GT-5D9RBG98`) y Meta (`879681947898171`): se cargan solo cuando `debug` está en `false`, o con `'analytics' => true` en `config/config.php`.
+- Estilos en `public/assets/css/sitio.css`, comportamiento en `public/assets/js/sitio.js`, vistas en `app/Views/publico/`.

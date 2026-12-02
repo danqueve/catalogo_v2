@@ -1,19 +1,26 @@
 <?php
-define('DB_HOST',     'localhost');
-define('DB_NAME',     'catalogo');
-define('DB_USER',     'root');
-define('DB_PASS',     '');
-define('DB_CHARSET',  'utf8mb4');
-
-// URL base del proyecto (sin barra final)
-define('BASE_URL', 'http://localhost/cat2/public');
-
-// Ruta absoluta a la carpeta de uploads de productos
-define('UPLOAD_DIR', dirname(__DIR__) . '/public/uploads/productos/');
-define('UPLOAD_URL', BASE_URL . '/uploads/productos/');
-
-// Número WhatsApp del negocio (con código de país, sin +). Vacío = el vendedor elige el contacto.
-define('WA_PHONE', '');
-
-// Límite de tamaño de imagen (bytes) — 3 MB
-define('UPLOAD_MAX_SIZE', 3 * 1024 * 1024);
+/**
+ * Copiar como config/config.php y completar. config.php no se sube al repo.
+ */
+return [
+    'app' => [
+        'nombre'    => 'Imperio Comercial',
+        // Carpeta del sitio dentro del dominio, sin barra final.
+        // Local en WAMP: '/cat3'  ·  En el dominio: ''  (raíz)
+        'base_path' => '/cat3',
+        // URL completa (para links compartidos y metadatos). Sin barra final.
+        'url'       => 'http://localhost/cat3',
+        // true solo en desarrollo: muestra los errores en pantalla.
+        'debug'     => true,
+        // Píxeles de Google y Meta. Si no se pone, se activan solo con debug = false (producción).
+        // 'analytics' => true,
+        'zona_horaria' => 'America/Argentina/Tucuman',
+    ],
+    'db' => [
+        'host'    => 'localhost',
+        'nombre'  => 'c2881399_cat',
+        'usuario' => 'root',
+        'clave'   => '',
+        'charset' => 'utf8mb4',
+    ],
+];

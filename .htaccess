@@ -1,16 +1,12 @@
 Options -Indexes
 
-# Redirigir raíz al directorio público
-RewriteEngine On
-RewriteCond %{REQUEST_URI} ^/cat2/?$
-RewriteRule ^ /cat2/public/ [R=301,L]
+<IfModule mod_rewrite.c>
+  RewriteEngine On
 
-# Bloquear acceso directo a directorios sensibles
-RewriteRule ^(src|config|sql)(/.*)?$ - [F,L]
+  # Carpetas internas: nunca accesibles desde la web.
+  RewriteRule ^(app|config|database|bin|\.git)(/|$) - [F,L]
 
-# En el VPS el Document Root de este dominio apunta a esta misma carpeta
-# (compartida con otros proyectos del hosting), no a /public. Enrutar sólo
-# las páginas propias del catálogo hacia /public; todo lo demás no se toca.
-RewriteRule ^$ public/index.php [L]
-RewriteRule ^(index|categoria|producto|promociones)\.php$ public/$1.php [L]
-RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+  # Todo lo demás se sirve desde public/ (sin que /public aparezca en la URL).
+  RewriteCond %{REQUEST_URI} !/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

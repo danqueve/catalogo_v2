@@ -1,0 +1,5 @@
+# Las fotos se sirven, pero nunca se ejecuta código subido acá.
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

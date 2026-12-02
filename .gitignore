@@ -1,18 +1,15 @@
-# Configuración local (credenciales — crear config.php en el servidor)
+# Configuración local (credenciales)
 config/config.php
 
-# Sistema operativo
-.DS_Store
-Thumbs.db
+# Fotos subidas desde el panel
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
 
-# IDEs
+# Editores y herramientas
+.claude/
 .vscode/
 .idea/
-*.swp
-
-# Carpeta de uploads en raíz
-uploads/
-
-# Imágenes administradas desde el panel de promociones
-/public/assets/img/promociones/*
-!/public/assets/img/promociones/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
