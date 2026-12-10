@@ -1,6 +1,6 @@
 # Imperio Comercial · Catálogo v3
 
-Rama `v3`: catálogo rehecho desde cero. Un solo producto con foto, categoría y financiación
+Rama `main`: catálogo rehecho desde cero (versión definitiva). Un solo producto con foto, categoría y financiación
 automática (contado, plan semanal, plan mensual y tarjeta), que se ve en el catálogo y en la lista de precios.
 
 ## Stack
@@ -9,7 +9,7 @@ PHP 8.2+ sin frameworks · MySQL 8 · HTML/CSS/JS sin dependencias.
 
 ## Instalar en local (WAMP)
 
-1. La carpeta va en `C:\wamp64\www\cat3` (rama `v3`).
+1. La carpeta va en `C:\wamp64\www\cat3` (rama `main`).
 2. Copiar `config/config.example.php` como `config/config.php` y completar la conexión.
    Para WAMP: `base_path` = `/cat3`, `url` = `http://localhost/cat3`.
 3. Abrir `http://localhost/cat3/instalar`: crea la base `catalogo_v3`, las tablas y el primer administrador.
