@@ -42,6 +42,7 @@ $activo = fn(string $ruta) => str_starts_with($rutaActual, url($ruta)) ? 'is-act
     <a href="<?= url('admin/lista') ?>" class="<?= $activo('admin/lista') ?>">Lista de precios</a>
     <?php if (Auth::esAdmin()): ?>
       <span class="adm-nav-sep">Administración</span>
+      <a href="<?= url('admin/dptuc') ?>" class="<?= $activo('admin/dptuc') ?>">Comparar con DPtuc</a>
       <a href="<?= url('admin/parametros') ?>" class="<?= $activo('admin/parametros') ?>">Parámetros financieros</a>
       <a href="<?= url('admin/usuarios') ?>" class="<?= $activo('admin/usuarios') ?>">Usuarios</a>
       <a href="<?= url('admin/historial') ?>" class="<?= $activo('admin/historial') ?>">Historial</a>

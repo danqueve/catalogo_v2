@@ -24,3 +24,22 @@ document.querySelectorAll('[data-confirmar]').forEach((el) => {
 document.querySelectorAll('.adm-alert--ok').forEach((el) => {
   setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 4000);
 });
+
+// Comparar con DPtuc: tildar todos y contar los tildados
+(function () {
+  const form = document.querySelector('[data-dptuc]');
+  if (!form) return;
+  const todos = form.querySelector('[data-dptuc-todos]');
+  const boton = form.querySelector('[data-dptuc-enviar]');
+  const n = form.querySelector('[data-dptuc-n]');
+  const casillas = () => [...form.querySelectorAll('input[name="ids[]"]')];
+  const contar = () => {
+    const k = casillas().filter((c) => c.checked).length;
+    if (n) n.textContent = k;
+    if (boton) boton.disabled = k === 0;
+    if (todos) todos.checked = k > 0 && k === casillas().length;
+  };
+  if (todos) todos.addEventListener('change', () => { casillas().forEach((c) => { c.checked = todos.checked; }); contar(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'ids[]') contar(); });
+  contar();
+})();
