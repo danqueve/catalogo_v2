@@ -112,3 +112,19 @@ por ejemplo `/usr/local/bin/php`). Se guardan las últimas 90 revisiones en la t
 - **Compartir con foto**: Android envía la foto con el texto de todos los planes; iPhone envía la foto y copia el texto para pegarlo; en PC abre WhatsApp Web con el texto y el link. Nunca lleva un número del negocio: quien comparte elige su contacto o estado.
 - **Píxeles** de Google (`GT-5D9RBG98`) y Meta (`879681947898171`): se cargan solo cuando `debug` está en `false`, o con `'analytics' => true` en `config/config.php`.
 - Estilos en `public/assets/css/sitio.css`, comportamiento en `public/assets/js/sitio.js`, vistas en `app/Views/publico/`.
+
+## Comparar con DPtuc
+
+**Admin › Comparar con DPtuc** (`/admin/dptuc`, solo administradores) cruza el **código** de cada producto con el código (sku)
+de la lista de DPtuc y compara el costo del catálogo con el **costo con impuestos** de DPtuc.
+
+- El cruce ignora espacios y mayúsculas (`ab 100` = `AB100`). Los productos sin código no se comparan.
+- Estados: costo distinto, coincide (dentro de la tolerancia), sin coincidencia en DPtuc, código repetido en el catálogo
+  y código repetido en DPtuc. Se filtra con `?estado=distinto` (o cualquiera de los otros) y `?q=texto`.
+- Tildando productos y apretando **Usar costo de DPtuc** se pasa el costo al catálogo. El servidor vuelve a consultar DPtuc
+  antes de guardar y cada cambio queda en **Historial** como «Costo (desde DPtuc)». Los productos con código repetido en DPtuc
+  o sin coincidencia no se pueden actualizar.
+- Configuración en `config/config.php`, sección `dptuc` (ver `config.example.php`): `url` del endpoint `/api/costos/` de DPtuc,
+  `clave` (la misma que `COSTOS_API_KEY` en el servidor de DPtuc), `timeout` y `tolerancia` (en %).
+- La lógica está en `App\Services\Dptuc` (descarga) y `App\Services\ComparadorDptuc::comparar()` (cruce), sin dependencias de
+  la vista, para poder usarla también desde scripts de `bin/`.

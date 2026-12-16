@@ -22,5 +22,12 @@ return [
         'usuario' => 'root',
         'clave'   => '',
         'charset' => 'utf8mb4',
+    ],    // Comparación de costos con DPtuc (Admin › Comparar con DPtuc).
+    // La clave es la misma que COSTOS_API_KEY del servidor de DPtuc.
+    'dptuc' => [
+        'url'        => 'https://dptuc.ejemplo.com/api/costos/',
+        'clave'      => getenv('DPTUC_API_KEY') ?: '',
+        'timeout'    => 20,   // segundos
+        'tolerancia' => 0.5,  // % de diferencia que se considera igual (redondeos)
     ],
 ];

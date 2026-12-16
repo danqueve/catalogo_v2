@@ -273,3 +273,20 @@ ul { margin: 0; padding-left: 1.1rem; }
 .adm-lista td.is-oculto, .adm-lista-col--semanal.is-oculto, .adm-lista-col--mensual.is-oculto, .adm-lista-col--tarjeta.is-oculto { opacity: .4; text-decoration: line-through; }
 .adm-dptuc-pie { margin: 12px 0 0; }
 .adm-dptuc-pie .adm-inline { margin-left: 0; }
+
+/* Comparar con DPtuc */
+.adm-dptuc-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-dptuc-tabs a { padding: 6px 12px; border: 1px solid var(--linea); border-radius: 999px; background: var(--superficie); color: var(--texto); text-decoration: none; font-size: 14px; }
+.adm-dptuc-tabs a span { color: var(--texto-2); }
+.adm-dptuc-tabs a.is-active { background: var(--acento); color: var(--acento-txt); border-color: var(--acento); }
+.adm-dptuc-tabs a.is-active span { color: inherit; opacity: .8; }
+.adm-dptuc td { vertical-align: middle; }
+.adm-dptuc-dif.is-sube { color: var(--error); font-weight: 600; }
+.adm-dptuc-dif.is-baja { color: var(--ok); font-weight: 600; }
+.adm-dptuc-estado { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--fondo); color: var(--texto-2); }
+.adm-dptuc--distinto .adm-dptuc-estado { background: var(--warn-bg); color: var(--warn); }
+.adm-dptuc--sin_coincidencia .adm-dptuc-estado,
+.adm-dptuc--codigo_repetido .adm-dptuc-estado,
+.adm-dptuc--sku_repetido .adm-dptuc-estado { background: var(--error-bg); color: var(--error); }
+.adm-dptuc--igual .adm-dptuc-estado { background: var(--ok-bg); color: var(--ok); }
+.adm-dptuc-sub { font-size: 12px; color: var(--texto-2); }
