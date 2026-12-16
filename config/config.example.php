@@ -22,7 +22,8 @@ return [
         'usuario' => 'root',
         'clave'   => '',
         'charset' => 'utf8mb4',
-    ],    // Comparación de costos con DPtuc (Admin › Comparar con DPtuc).
+    ],
+    // Comparación de costos con DPtuc (Admin › Comparar con DPtuc).
     // La clave es la misma que COSTOS_API_KEY del servidor de DPtuc.
     'dptuc' => [
         'url'        => 'https://dptuc.ejemplo.com/api/costos/',
