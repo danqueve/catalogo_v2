@@ -3,6 +3,7 @@
 
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\CategoriasController;
+use App\Controllers\Admin\DptucController;
 use App\Controllers\Admin\HistorialController;
 use App\Controllers\Admin\InstalarController;
 use App\Controllers\Admin\ListaController;
@@ -71,3 +72,7 @@ $r->get('/admin/lista',              [ListaController::class, 'index']);
 $r->get('/admin/lista/exportar',     [ListaController::class, 'exportar']);
 $r->post('/admin/lista/ajustar',     [ListaController::class, 'ajustar']);
 $r->post('/admin/lista/{id}/costo',  [ListaController::class, 'costo']);
+
+// Comparación de costos con DPtuc
+$r->get('/admin/dptuc',              [DptucController::class, 'index']);
+$r->post('/admin/dptuc/actualizar',  [DptucController::class, 'actualizar']);
