@@ -19,6 +19,10 @@
   </div>
 <?php endif; ?>
 
+<?php if (Auth::esAdmin() && $alDia): ?>
+  <?= App\Core\Vista::capturar('admin/partials/aviso_dptuc', ['dptuc' => $dptuc]) ?>
+<?php endif; ?>
+
 <div class="adm-grid-3">
   <section class="adm-card">
     <h2 class="adm-h2">Productos</h2>

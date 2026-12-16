@@ -40,6 +40,7 @@ $r->post('/admin/logout', [AuthController::class, 'logout']);
 
 $r->get('/admin',         [PanelController::class, 'inicio']);
 $r->post('/admin/migrar', [PanelController::class, 'migrar']);
+$r->post('/admin/dptuc/revisar', [PanelController::class, 'revisarDptuc']);
 
 $r->get('/admin/usuarios',               [UsuariosController::class, 'index']);
 $r->get('/admin/usuarios/nuevo',         [UsuariosController::class, 'nuevo']);

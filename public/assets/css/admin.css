@@ -271,3 +271,5 @@ ul { margin: 0; padding-left: 1.1rem; }
 .adm-plan.is-oculto .adm-plan-head, .adm-plan.is-oculto .adm-plan-input, .adm-plan.is-oculto .adm-plan-meta { opacity: .45; }
 .adm-plan.is-oculto .adm-plan-mostrar span::after { content: " — oculto"; color: #9a3b1e; font-weight: 600; }
 .adm-lista td.is-oculto, .adm-lista-col--semanal.is-oculto, .adm-lista-col--mensual.is-oculto, .adm-lista-col--tarjeta.is-oculto { opacity: .4; text-decoration: line-through; }
+.adm-dptuc-pie { margin: 12px 0 0; }
+.adm-dptuc-pie .adm-inline { margin-left: 0; }

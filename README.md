@@ -71,6 +71,22 @@ y el servidor guarda dos JPG: hasta 1600 px y una miniatura de 480 px. Requiere 
 
 Todo cambio (usuarios ahora; precios desde la etapa 3) queda en **Historial** con usuario, fecha, valor anterior y nuevo.
 
+## Aviso automático de costos distintos a DPtuc
+
+Una vez por día se comparan los costos del catálogo con el costo con impuestos de DPtuc (misma lógica que la pantalla
+**Comparar con DPtuc**) y el **Panel** muestra a los administradores un cartel con los productos cuyo costo difiere,
+con link a la comparación. No manda mails. Si DPtuc no responde, o su sincronización con Odoo falló, el cartel lo avisa.
+También hay un botón **Revisar ahora** en el panel. Requiere la migración 005 y la sección `dptuc` de `config.php`.
+
+Programar en el cron del VPS, después de la sincronización diaria de DPtuc (que corre a las 6:00):
+
+```
+30 6 * * *  php /ruta/al/catalogo/bin/revisar_dptuc.php >> /ruta/al/catalogo/revisar_dptuc.log 2>&1
+```
+
+En cPanel: **Cron Jobs** → «Once Per Day», cambiar la hora a 6:30 y pegar el comando (con la ruta de PHP 8.2 del hosting,
+por ejemplo `/usr/local/bin/php`). Se guardan las últimas 90 revisiones en la tabla `dptuc_revisiones`.
+
 ## Etapas
 
 1. Preparación (carpeta, rama, base) ✔
