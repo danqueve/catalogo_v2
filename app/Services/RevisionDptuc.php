@@ -78,6 +78,9 @@ final class RevisionDptuc
         if ($correcta && !$ultima['ok']) {
             $correcta = self::decodificar($correcta);
         }
+        if ($correcta) {
+            $correcta = self::sacarCorregidos($correcta);
+        }
         $refFecha = $correcta['ejecutada_en'] ?? null;
         return [
             'ultima'   => $ultima,
@@ -86,6 +89,27 @@ final class RevisionDptuc
             // DPtuc respondió, pero sus precios pueden estar desactualizados porque su sincronización con Odoo falló.
             'sync_mal' => $correcta !== null && self::syncDesactualizado($correcta),
         ];
+    }
+
+    /**
+     * Quita del aviso los productos que ya se corrigieron (o se borraron) después de la revisión,
+     * para que el cartel no siga mostrándolos hasta la próxima corrida del cron.
+     */
+    private static function sacarCorregidos(array $rev): array
+    {
+        if (!$rev['detalle']) {
+            return $rev;
+        }
+        $ids = array_column($rev['detalle'], 'id');
+        $marcas = implode(',', array_fill(0, count($ids), '?'));
+        $actuales = Db::q("SELECT id, costo FROM productos WHERE eliminado_en IS NULL AND id IN ({$marcas})", $ids)
+            ->fetchAll(\PDO::FETCH_KEY_PAIR);
+        $rev['detalle'] = array_values(array_filter(
+            $rev['detalle'],
+            fn($f) => isset($actuales[$f['id']]) && abs((float)$actuales[$f['id']] - $f['costo']) < 0.005
+        ));
+        $rev['distintos'] = count($rev['detalle']);
+        return $rev;
     }
 
     private static function syncDesactualizado(array $rev): bool

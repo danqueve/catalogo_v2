@@ -19,7 +19,7 @@ $botonRevisar = '<form method="post" action="' . url('admin/dptuc/revisar') . '"
 ?>
   <?php if (!$u['ok']): ?>
     <div class="adm-alert adm-alert--error">
-      <strong>La última revisión contra DPtuc falló</strong> (<?= e(fecha_hora($u['ejecutada_en'])) ?>): <?= e($u['error']) ?>.
+      <strong>La última revisión contra DPtuc falló</strong> (<?= e(fecha_hora($u['ejecutada_en'])) ?>): <?= e(rtrim((string)$u['error'], '. ')) ?>.
       <?= $c ? 'Abajo se muestra la última que funcionó, del ' . e(fecha_hora($c['ejecutada_en'])) . '.' : '' ?>
       <?= $botonRevisar ?>
     </div>
